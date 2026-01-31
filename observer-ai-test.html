@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>The Observer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at center, #111 0%, #000 70%);
+      color: #e0e0e0;
+      font-family: "Segoe UI", monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+    }
+
+    .observer {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      min-height: 60px;
+      opacity: 0.9;
+      transition: opacity 0.3s;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      background: #000;
+      border: 1px solid #333;
+      color: #fff;
+      outline: none;
+      border-radius: 6px;
+    }
+
+    input::placeholder {
+      color: #555;
+    }
+
+    .thinking {
+      opacity: 0.6;
+      font-style: italic;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div id="observer" class="observer">
+      The Observer is watching.
+    </div>
+
+    <input
+      id="userInput"
+      type="text"
+      placeholder="Say something…"
+      autocomplete="off"
+    />
+  </div>
+
+  <script>
+    const input = document.getElementById("userInput");
+    const observer = document.getElementById("observer");
+
+    let isThinking = false;
+
+    input.addEventListener("keydown", async (e) => {
+      if (e.key !== "Enter") return;
+      if (isThinking) return;
+
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      isThinking = true;
+
+      observer.textContent = "…";
+      observer.classList.add("thinking");
+
+      try {
+        const res = await fetch("http://localhost:3000/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ message: text })
+        });
+
+        const data = await res.json();
+        observer.textContent = data.reply || "The Observer stays silent.";
+      } catch (err) {
+        observer.textContent = "Something feels wrong.";
+        console.error(err);
+      }
+
+      observer.classList.remove("thinking");
+      isThinking = false;
+    });
+  </script>
+</body>
+</html>
